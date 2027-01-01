@@ -1,0 +1,1 @@
+{"id": "/", "name": "Filmtime", "short_name": "Filmtime", "lang": "sv", "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#ffffff", "theme_color": "#ffffff", "icons": [{"src": "/app-icon.png?v=popcorn-1", "sizes": "1254x1254", "type": "image/png", "purpose": "any"}]}

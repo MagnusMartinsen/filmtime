@@ -1,0 +1,79 @@
+name: Publish container
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-container
+  cancel-in-progress: false
+jobs:
+  verify:
+    uses: ./.github/workflows/verify.yml
+  build:
+    needs: verify
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Source and version checks
+        run: |
+          python3 tests/release-package.py
+          python3 scripts/release-files.py --public --package /tmp/filmtime-source.tar
+          python3 -c 'import tomllib; print("VERSION="+tomllib.load(open("Cargo.toml","rb"))["package"]["version"])' >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@v3
+      - name: Build and run Rust tests on native architecture
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          load: true
+          tags: filmtime:test
+          labels: |
+            org.opencontainers.image.source=https://github.com/MagnusMartinsen/filmtime
+            org.opencontainers.image.licenses=MIT
+            org.opencontainers.image.revision=${{ github.sha }}
+      - run: python3 tests/installation-smoke.py filmtime:test
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push tested architecture image
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          IMAGE="ghcr.io/magnusmartinsen/filmtime:build-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${ARCH}"
+          docker tag filmtime:test "$IMAGE"
+          docker push "$IMAGE"
+  manifest:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish both architectures together
+        run: |
+          VERSION=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["package"]["version"])')
+          IMAGE=ghcr.io/magnusmartinsen/filmtime
+          BUILD="build-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          docker buildx imagetools create --tag "$IMAGE:$VERSION" --tag "$IMAGE:latest" "$IMAGE:$BUILD-amd64" "$IMAGE:$BUILD-arm64"
+          docker buildx imagetools inspect "$IMAGE:$VERSION"

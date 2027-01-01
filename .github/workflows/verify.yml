@@ -1,0 +1,31 @@
+name: Verify
+on: [push, pull_request, workflow_dispatch, workflow_call]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/release-package.py
+      - run: python3 scripts/release-files.py --package /tmp/filmtime-source.tar
+      - run: mkdir /tmp/release-check && tar -xf /tmp/filmtime-source.tar -C /tmp/release-check
+      - run: docker build -t filmtime:test /tmp/release-check/filmtime
+      - run: python3 tests/installation-smoke.py filmtime:test
+  browser:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci --prefix tests
+      - run: ln -s "$GITHUB_WORKSPACE/static" /app-static
+      - run: node tests/translations.cjs
+      - run: node tests/personal-ranking.cjs
+      - run: node tests/discovery.cjs
+      - run: node tests/metadata-admin.cjs
+      - run: node tests/ui.cjs
+      - run: node tests/regressions.cjs
+      - run: node tests/setup.cjs
+      - run: node tests/integrations.cjs
+      - run: node tests/languages.cjs
