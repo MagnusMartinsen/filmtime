@@ -8,11 +8,12 @@ A self-hosted discovery companion for your Plex movies and TV shows.
 Find something worth watching with fast library search, a metadata-powered guide,
 personal recommendations and optional AI — in English or Swedish.
 
-**Private preview · MIT · Docker · AMD64 + ARM64 build targets**
+**Private preview · MIT · Docker · AMD64 + ARM64**
 
-> Release preparation: the source is ready for private review. The GHCR image
-> is not available until the publish workflow completes. AMD64 has been tested
-> locally; ARM64 requires the native CI build and installation tests to pass.
+> Version **0.15.0** is available as a private GHCR image for AMD64 and ARM64.
+> Both native builds and installation tests passed, along with backend and browser
+> verification. [View the verified build](https://github.com/MagnusMartinsen/filmtime/actions/runs/53178356068).
+> Repository and image access require authorization during the private preview.
 
 ![Filmtime movie discovery on desktop](docs/screenshots/movies-desktop.png)
 
@@ -58,7 +59,7 @@ indexer. Filmtime is a discovery companion, not a media player or media provider
 
 ## Docker quick start
 
-After the first successful image publication, download `compose.registry.yaml`
+Download `compose.registry.yaml`
 and `.env.example` from this repository. Private-preview images require access
 and a Docker login to GHCR; see [installation](INSTALL.md).
 
@@ -98,7 +99,7 @@ Rust/browser/installation tests. See [test instructions](tests/README.md),
 
 The container workflow builds and installation-tests AMD64 and ARM64 separately
 before combining them into `ghcr.io/magnusmartinsen/filmtime:0.15.0` and `:latest`.
-It must be run manually after private review. See [release checklist](docs/RELEASING.md).
+Future releases are started manually after private review. See [release checklist](docs/RELEASING.md).
 
 Create a source archive with a verified SHA-256 manifest:
 

@@ -21,8 +21,8 @@ After setup, sign in with Plex. Configure optional Radarr, Sonarr, Seerr and Tau
 connections in Admin. AI profiles and account approval retain their existing admin
 controls. Only Plex is required to browse and search your authorized libraries.
 
-This is a private preview licensed under MIT. Registry installation becomes
-available only after the container publication workflow succeeds for both targets.
+This is a private preview licensed under MIT. Version 0.15.0 has passed native AMD64 and ARM64 builds and installation tests
+on GitHub Actions and is available privately on GHCR.
 
 ## Recovery / Återställning
 
@@ -82,12 +82,12 @@ Plex-only setup; optional Radarr, Sonarr, Seerr, Tautulli and AI endpoints are
 configured in Admin. The indexer source is included for development but a local
 AI/index stack is not automatically provisioned by the minimal Compose file.
 
-## Prebuilt images (after first successful publication)
+## Prebuilt images
 
 Use compose.registry.yaml instead of compose.example.yaml. Set FILMTIME_VERSION
 in .env to a published version; the initial target is 0.15.0. Docker chooses the
-matching AMD64 or ARM64 image. Until the workflow passes, this image must not be
-assumed to exist. The package stays private during the review phase.
+matching AMD64 or ARM64 image. Version 0.15.0 is published for both architectures. The package stays private
+during the review phase.
 
 For a private package, authenticate with `docker login ghcr.io -u YOUR_GITHUB_LOGIN`
 and enter a GitHub token with read:packages when prompted. Never paste the token
@@ -96,5 +96,6 @@ in a shell command, repository file or issue. Your account must have package acc
 Then run `docker compose -f compose.registry.yaml up -d` and retrieve the setup
 code with `docker compose -f compose.registry.yaml exec filmtime filmkvall setup-code`.
 
-AMD64 has been locally tested. ARM64 is a configured build/test target, not a claim
-of a completed hardware test. Follow docs/RELEASING.md before announcing support.
+AMD64 has been locally tested; both AMD64 and ARM64 passed native GitHub Actions
+builds and synthetic installation tests. This is not a claim that every NAS,
+Raspberry Pi model or real Plex configuration has been tested. See docs/RELEASING.md.
